@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% from "_macros.html" import badge, fila %}
+{% block title %}Mis pedidos · Tornería Sáez{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between gap-3 mb-5">
+    <h1 class="text-2xl md:text-3xl font-bold">Mis pedidos</h1>
+    <a href="{{ url_for('cliente.solicitar') }}" class="rounded bg-amber-500 text-slate-900 font-semibold px-4 py-2 hover:bg-amber-400">+ Nuevo</a>
+  </div>
+  {% for p in pedidos %}
+  <article class="rounded-xl bg-slate-800/60 border border-slate-700 p-5 mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-bold text-lg">#{{ '%04d'|format(p.id) }} · {{ p.tipo_trabajo }}</h2>{{ badge(p.estado) }}
+    </div>
+    <dl class="mt-3">
+      {{ fila('Diámetro / medidas', p.diametro ~ (' · ' ~ p.largo_medidas if p.largo_medidas else '')) }}
+      {{ fila('Cantidad', p.cantidad) }}
+      {{ fila('Material', p.tipo_material ~ (' — lo aportas tú' if p.material_lo_pone_cliente else ' — lo incluye el taller')) }}
+      {{ fila('Entrega', ('Con despacho: ' ~ p.direccion_entrega ~ ', ' ~ p.sector_comuna) if p.lleva_despacho else 'Retiro en taller') }}
+      {{ fila('Fecha deseada', p.fecha_deseada|fecha) }}
+      {% if p.fecha_propuesta and p.estado == Estado.PROPUESTA %}{{ fila('Fecha propuesta', p.fecha_propuesta|fecha) }}{% endif %}
+      {% if p.fecha_acordada %}{{ fila('Entrega acordada', p.fecha_acordada|fecha) }}{% endif %}
+      {% if p.precio_final is not none %}
+        {{ fila('Mano de obra', p.precio_mano_obra|clp) }}
+        {% if not p.material_lo_pone_cliente %}{{ fila('Material', p.precio_material|clp) }}{% endif %}
+        {% if p.lleva_despacho %}{{ fila('Despacho', p.costo_despacho|clp) }}{% endif %}
+        {{ fila('TOTAL', p.precio_final|clp) }}
+      {% endif %}
+      {% if p.comentario_admin %}{{ fila('Comentario del taller', p.comentario_admin) }}{% endif %}
+      {% if p.motivo_rechazo %}{{ fila('Motivo del rechazo', p.motivo_rechazo) }}{% endif %}
+    </dl>
+    {% if p.archivo_referencia %}<a class="text-amber-400 text-sm underline" target="_blank" href="{{ url_for('publico.archivo', nombre=p.archivo_referencia) }}">Ver archivo adjunto</a>{% endif %}
+
+    {% if p.estado in (Estado.PENDIENTE, Estado.PROPUESTA) %}
+    <div class="mt-4 flex flex-wrap gap-2">
+      {% if p.estado == Estado.PROPUESTA %}
+      <form method="post" action="{{ url_for('cliente.aceptar', id=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="rounded bg-emerald-500 text-slate-900 font-semibold px-4 py-2 hover:bg-emerald-400">Aceptar propuesta</button>
+      </form>{% endif %}
+      <form method="post" action="{{ url_for('cliente.cancelar', id=p.id) }}" onsubmit="return confirm('¿Cancelar este pedido?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="rounded border border-red-500/60 text-red-300 px-4 py-2 hover:bg-red-500/10">Cancelar pedido</button>
+      </form>
+    </div>{% endif %}
+  </article>
+  {% else %}
+  <p class="text-slate-400">Aún no tienes pedidos. <a class="text-amber-400 underline" href="{{ url_for('cliente.solicitar') }}">Solicita tu primer trabajo</a>.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import campo %}
+{% block title %}Registro · Tornería Sáez{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold mb-5">Crear cuenta de cliente</h1>
+  <form method="post" class="space-y-4 rounded-xl bg-slate-800/60 border border-slate-700 p-6">
+    {{ form.csrf_token }}
+    {{ campo(form.nombre, autocomplete="name") }}
+    {{ campo(form.email, autocomplete="email") }}
+    {{ campo(form.telefono, autocomplete="tel", placeholder="+56 9 1234 5678") }}
+    {{ campo(form.empresa) }}
+    <div class="grid gap-4 sm:grid-cols-2">{{ campo(form.password, autocomplete="new-password") }}{{ campo(form.confirmar, autocomplete="new-password") }}</div>
+    <button class="w-full rounded bg-amber-500 text-slate-900 font-bold py-2.5 hover:bg-amber-400">Registrarme</button>
+  </form>
+  <p class="text-sm text-slate-400 mt-4">¿Ya tienes cuenta? <a class="text-amber-400 underline" href="{{ url_for('auth.login', next=request.args.get('next')) }}">Inicia sesión</a></p>
+</div>
+{% endblock %}

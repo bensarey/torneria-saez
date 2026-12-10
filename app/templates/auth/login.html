@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_macros.html" import campo, check %}
+{% block title %}Iniciar sesión · Tornería Sáez{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold mb-5">Iniciar sesión</h1>
+  <form method="post" class="space-y-4 rounded-xl bg-slate-800/60 border border-slate-700 p-6">
+    {{ form.csrf_token }}
+    {{ campo(form.email, autocomplete="email") }}
+    {{ campo(form.password, autocomplete="current-password") }}
+    {{ check(form.recordar) }}
+    <button class="w-full rounded bg-amber-500 text-slate-900 font-bold py-2.5 hover:bg-amber-400">Entrar</button>
+  </form>
+  <p class="text-sm text-slate-400 mt-4">¿No tienes cuenta? <a class="text-amber-400 underline" href="{{ url_for('auth.registro', next=request.args.get('next')) }}">Regístrate</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Solicitudes · Admin{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <h1 class="text-2xl md:text-3xl font-bold mb-5">Solicitudes de clientes</h1>
+  <form method="get" class="flex flex-wrap items-end gap-3 mb-5 rounded-xl bg-slate-800/60 border border-slate-700 p-4">
+    <div><label class="block text-xs text-slate-400 mb-1">Estado</label>
+      <select name="estado" class="rounded-md bg-slate-800 border border-slate-600 px-3 py-2">
+        <option value="">Todos</option>{% for e in Estado.TODOS %}<option value="{{ e }}" {{ 'selected' if e == estado }}>{{ e }}</option>{% endfor %}
+      </select></div>
+    <div><label class="block text-xs text-slate-400 mb-1">Mes</label>
+      <input type="month" name="mes" value="{{ mes }}" class="rounded-md bg-slate-800 border border-slate-600 px-3 py-2"></div>
+    <button class="rounded bg-amber-500 text-slate-900 font-semibold px-4 py-2">Filtrar</button>
+    <a href="{{ url_for('admin.pedidos') }}" class="rounded border border-slate-600 px-4 py-2">Limpiar</a>
+    <a href="{{ url_for('admin.reporte', estado=estado, mes=mes) }}" class="ml-auto rounded border border-amber-500 text-amber-400 px-4 py-2 hover:bg-amber-500/10">⬇ Reporte PDF</a>
+  </form>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5 text-sm">
+    <div class="rounded-lg bg-slate-800/60 border border-slate-700 p-3"><p class="text-slate-400">Pedidos</p><p class="text-xl font-bold">{{ pedidos|length }}</p></div>
+    <div class="rounded-lg bg-slate-800/60 border border-slate-700 p-3"><p class="text-slate-400">Pendientes</p><p class="text-xl font-bold text-yellow-300">{{ r.por_estado[Estado.PENDIENTE][0] }}</p></div>
+    <div class="rounded-lg bg-slate-800/60 border border-slate-700 p-3"><p class="text-slate-400">Ingresos confirmados</p><p class="text-xl font-bold text-green-300">{{ r.terminados|clp }}</p></div>
+    <div class="rounded-lg bg-slate-800/60 border border-slate-700 p-3"><p class="text-slate-400">En proceso</p><p class="text-xl font-bold text-emerald-300">{{ r.en_proceso|clp }}</p></div>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border border-slate-700">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-800 text-slate-400 text-xs uppercase"><tr>
+      <th class="text-left p-3">N°</th><th class="text-left p-3">Fecha</th><th class="text-left p-3">Cliente</th><th class="text-left p-3">Trabajo</th>
+      <th class="text-left p-3">Material</th><th class="text-left p-3">Entrega</th><th class="text-left p-3">Estado</th><th class="text-right p-3">Precio</th><th></th></tr></thead>
+    <tbody>
+    {% for p in pedidos %}
+      <tr class="border-t border-slate-700 hover:bg-slate-800/40">
+        <td class="p-3">{{ '%04d'|format(p.id) }}</td><td class="p-3">{{ p.creado_en|fecha }}</td>
+        <td class="p-3">{{ p.usuario.nombre }}</td><td class="p-3">{{ p.tipo_trabajo }} · Ø{{ p.diametro }} × {{ p.cantidad }}</td>
+        <td class="p-3">{{ 'Cliente' if p.material_lo_pone_cliente else 'Taller' }}</td><td class="p-3">{{ 'Despacho' if p.lleva_despacho else 'Retiro' }}</td>
+        <td class="p-3">{{ badge(p.estado) }}</td><td class="p-3 text-right">{{ p.precio_final|clp }}</td>
+        <td class="p-3 whitespace-nowrap text-right"><a class="text-amber-400 underline" href="{{ url_for('admin.pedido', id=p.id) }}">Abrir</a> ·
+          <a class="text-slate-300 underline" href="{{ url_for('admin.pedido_pdf', id=p.id) }}">PDF</a></td>
+      </tr>
+    {% else %}<tr><td colspan="9" class="p-6 text-center text-slate-400">No hay solicitudes con esos filtros.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

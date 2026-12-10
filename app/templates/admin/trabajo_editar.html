@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import campo, check %}
+{% block title %}Editar {{ t.nombre }} · Admin{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold mb-1">Editar: {{ t.etiqueta }}</h1>
+  <p class="text-sm text-slate-400 mb-5">Última actualización: {{ t.actualizado_en|fecha('%d/%m/%Y %H:%M') }}</p>
+  <form method="post" class="space-y-4 rounded-xl bg-slate-800/60 border border-slate-700 p-6">
+    {{ form.csrf_token }}
+    {{ campo(form.nombre) }}{{ campo(form.rango_diametro) }}{{ campo(form.descripcion) }}
+    <div class="grid gap-4 sm:grid-cols-2">{{ campo(form.precio_mano_obra, min=0) }}{{ campo(form.precio_con_material, min=0) }}</div>
+    {{ check(form.visible) }}
+    <div class="flex gap-3">
+      <button class="rounded bg-amber-500 text-slate-900 font-bold px-5 py-2 hover:bg-amber-400">Guardar cambios</button>
+      <a href="{{ url_for('admin.trabajos') }}" class="rounded border border-slate-600 px-5 py-2">Volver</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

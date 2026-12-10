@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import campo, check %}
+{% block title %}Catálogo y precios · Admin{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <h1 class="text-2xl md:text-3xl font-bold mb-5">Catálogo y precios de trabajos comunes</h1>
+  <form method="post" class="rounded-xl bg-slate-800/60 border border-slate-700 p-5 mb-8">
+    {{ form.csrf_token }}
+    <h2 class="font-semibold text-amber-400 mb-3">Registrar nuevo trabajo</h2>
+    <div class="grid gap-4 md:grid-cols-3">
+      {{ campo(form.nombre) }}{{ campo(form.rango_diametro) }}{{ campo(form.descripcion) }}
+      {{ campo(form.precio_mano_obra, min=0) }}{{ campo(form.precio_con_material, min=0) }}
+      <div class="flex items-end pb-2">{{ check(form.visible) }}</div>
+    </div>
+    <button class="mt-4 rounded bg-amber-500 text-slate-900 font-bold px-5 py-2 hover:bg-amber-400">Agregar al catálogo</button>
+  </form>
+
+  <div class="overflow-x-auto rounded-xl border border-slate-700">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-800 text-slate-400 text-xs uppercase"><tr>
+      <th class="text-left p-3">Pieza</th><th class="text-left p-3">Diámetro</th><th class="text-right p-3">Mano de obra</th>
+      <th class="text-right p-3">Con material</th><th class="p-3">Portada</th><th class="text-left p-3">Actualizado</th><th class="p-3"></th></tr></thead>
+    <tbody>
+    {% for t in trabajos %}
+      <tr class="border-t border-slate-700">
+        <td class="p-3 font-semibold">{{ t.nombre }}</td><td class="p-3">{{ t.rango_diametro }}</td>
+        <td class="p-3 text-right">{{ t.precio_mano_obra|clp }}</td><td class="p-3 text-right">{{ t.precio_con_material|clp }}</td>
+        <td class="p-3 text-center">{{ '✔' if t.visible else '—' }}</td><td class="p-3 text-slate-400">{{ t.actualizado_en|fecha }}</td>
+        <td class="p-3 whitespace-nowrap text-right">
+          <a href="{{ url_for('admin.trabajo_editar', id=t.id) }}" class="rounded border border-amber-500 text-amber-400 px-3 py-1 hover:bg-amber-500/10">Editar</a>
+          <form method="post" action="{{ url_for('admin.trabajo_eliminar', id=t.id) }}" class="inline" onsubmit="return confirm('¿Eliminar {{ t.etiqueta }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="rounded border border-red-500/60 text-red-300 px-3 py-1 hover:bg-red-500/10">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="7" class="p-6 text-center text-slate-400">Aún no hay trabajos registrados.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

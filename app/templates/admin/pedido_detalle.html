@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% from "_macros.html" import campo, badge, fila %}
+{% block title %}Pedido #{{ '%04d'|format(p.id) }} · Admin{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <h1 class="text-2xl font-bold">Pedido #{{ '%04d'|format(p.id) }} {{ badge(p.estado) }}</h1>
+    <div class="flex gap-2">
+      <a href="{{ url_for('admin.pedido_pdf', id=p.id) }}" class="rounded border border-amber-500 text-amber-400 px-4 py-2 hover:bg-amber-500/10">⬇ Orden de trabajo PDF</a>
+      <a href="{{ url_for('admin.pedidos') }}" class="rounded border border-slate-600 px-4 py-2">Volver</a>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="rounded-xl bg-slate-800/60 border border-slate-700 p-5">
+      <h2 class="font-semibold text-amber-400 mb-2">Cliente</h2>
+      <dl>{{ fila('Nombre', p.usuario.nombre) }}{{ fila('Correo', p.usuario.email) }}{{ fila('Teléfono / WhatsApp', p.usuario.telefono) }}{{ fila('Empresa', p.usuario.empresa) }}</dl>
+      <h2 class="font-semibold text-amber-400 mt-5 mb-2">Solicitud</h2>
+      <dl>
+        {{ fila('Trabajo', p.tipo_trabajo) }}{{ fila('Diámetro', p.diametro) }}{{ fila('Largo / medidas', p.largo_medidas) }}{{ fila('Cantidad', p.cantidad) }}
+        {{ fila('Material', p.tipo_material) }}{{ fila('Suministro', 'Lo aporta el CLIENTE' if p.material_lo_pone_cliente else 'Lo incluye el TALLER') }}
+        {{ fila('Entrega', 'Con despacho' if p.lleva_despacho else 'Retiro en taller') }}
+        {% if p.lleva_despacho %}{{ fila('Dirección', p.direccion_entrega) }}{{ fila('Sector / comuna', p.sector_comuna) }}{% endif %}
+        {{ fila('Fecha deseada', p.fecha_deseada|fecha) }}{{ fila('Descripción', p.descripcion) }}
+        {% if p.fecha_acordada %}{{ fila('Entrega acordada', p.fecha_acordada|fecha) }}{% endif %}
+        {% if p.motivo_rechazo %}{{ fila('Motivo del rechazo', p.motivo_rechazo) }}{% endif %}
+      </dl>
+      {% if p.archivo_referencia %}
+        <h2 class="font-semibold text-amber-400 mt-5 mb-2">Archivo adjunto</h2>
+        {% set url = url_for('publico.archivo', nombre=p.archivo_referencia) %}
+        {% if p.archivo_referencia.endswith('.pdf') %}<a class="text-amber-400 underline" target="_blank" href="{{ url }}">Abrir PDF</a>
+        {% else %}<a target="_blank" href="{{ url }}"><img src="{{ url }}" alt="Referencia" class="max-h-72 rounded border border-slate-600"></a>{% endif %}
+      {% endif %}
+    </section>
+
+    <section class="rounded-xl bg-slate-800/60 border border-slate-700 p-5">
+      <h2 class="font-semibold text-amber-400 mb-3">Cotización y respuesta</h2>
+      <form method="post" class="space-y-4">
+        {{ form.csrf_token }}
+        {% if abierto %}
+          {{ campo(form.fecha_propuesta) }}
+          <div class="grid gap-4 sm:grid-cols-3">
+            {{ campo(form.precio_mano_obra, min=0) }}
+            {% if not p.material_lo_pone_cliente %}{{ campo(form.precio_material, min=0) }}{% endif %}
+            {% if p.lleva_despacho %}{{ campo(form.costo_despacho, min=0) }}{% endif %}
+          </div>
+          {{ campo(form.comentario_admin, rows=3) }}
+          {{ campo(form.motivo_rechazo, rows=2) }}
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button name="accion" value="aceptar" class="rounded bg-emerald-500 text-slate-900 font-semibold px-4 py-2 hover:bg-emerald-400">Aceptar tal cual</button>
+            <button name="accion" value="proponer" class="rounded bg-sky-500 text-slate-900 font-semibold px-4 py-2 hover:bg-sky-400">Enviar propuesta</button>
+            <button name="accion" value="rechazar" class="rounded border border-red-500/60 text-red-300 px-4 py-2 hover:bg-red-500/10">Rechazar</button>
+          </div>
+          <p class="text-xs text-slate-500">«Aceptar tal cual» usa la fecha deseada si no indicas otra. «Enviar propuesta» deja el pedido a la espera de la respuesta del cliente.</p>
+        {% else %}
+          <dl>{{ fila('Fecha propuesta', p.fecha_propuesta|fecha) }}{{ fila('Mano de obra', p.precio_mano_obra|clp) }}
+            {% if not p.material_lo_pone_cliente %}{{ fila('Material', p.precio_material|clp) }}{% endif %}
+            {% if p.lleva_despacho %}{{ fila('Despacho', p.costo_despacho|clp) }}{% endif %}
+            {{ fila('PRECIO FINAL', p.precio_final|clp) }}{{ fila('Comentario', p.comentario_admin) }}</dl>
+          {% if p.estado == Estado.ACEPTADO %}
+          <button name="accion" value="terminar" class="rounded bg-green-500 text-slate-900 font-semibold px-4 py-2 hover:bg-green-400">Marcar como terminado</button>
+          {% endif %}
+        {% endif %}
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

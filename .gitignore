@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# Secretos y datos locales
+.env
+instance/
+*.db
+*.sqlite3
+uploads/*
+!uploads/.gitkeep
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store

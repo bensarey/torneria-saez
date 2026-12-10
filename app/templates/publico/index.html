@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="bg-gradient-to-b from-slate-950 to-slate-900 border-b border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 py-14 md:py-20">
+    <p class="text-amber-500 font-semibold tracking-widest text-xs md:text-sm">TORNERÍA · PIEZAS A MEDIDA</p>
+    <h1 class="text-4xl md:text-6xl font-extrabold mt-2 leading-tight">Precisión en cada <span class="text-amber-500">pieza</span>.</h1>
+    <p class="mt-4 max-w-xl text-slate-300">Pernos, pasadores, tuercas, bujes y trabajos especiales en torno. Revisa los precios referenciales, regístrate y solicita tu trabajo en línea.</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="#catalogo" class="rounded bg-amber-500 text-slate-900 font-bold px-6 py-3 hover:bg-amber-400">Ver precios</a>
+      <a href="{{ url_for('cliente.solicitar') }}" class="rounded border border-slate-600 px-6 py-3 hover:border-amber-500">Solicitar trabajo</a>
+    </div>
+  </div>
+</section>
+
+<section id="catalogo" class="max-w-6xl mx-auto px-4 py-12">
+  <h2 class="text-2xl md:text-3xl font-bold">Trabajos Frecuentes y Precios Referenciales</h2>
+  <p class="text-slate-400 text-sm mt-1">Valores por unidad. <strong class="text-slate-300">Mano de obra</strong>: tú traes el material. <strong class="text-slate-300">Material incluido</strong>: el taller lo suministra. El precio final se confirma con una cotización.
+    {% if ultima %}<span class="block mt-1">Precios actualizados el {{ ultima|fecha }}.</span>{% endif %}</p>
+
+  {% if grupos %}
+  <div class="grid gap-5 mt-6 md:grid-cols-2">
+    {% for nombre, items in grupos %}
+    <article class="rounded-xl border border-slate-700 bg-slate-800/60 overflow-hidden">
+      <h3 class="px-5 py-3 bg-slate-800 border-b border-slate-700 font-bold text-lg text-amber-400">{{ nombre }}</h3>
+      <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-slate-400 text-xs uppercase"><tr>
+          <th class="text-left px-5 py-2">Diámetro</th><th class="text-right px-3 py-2">Solo mano de obra</th><th class="text-right px-3 py-2">Material incluido</th><th></th></tr></thead>
+        <tbody>
+        {% for t in items %}
+          <tr class="border-t border-slate-700/70">
+            <td class="px-5 py-3">{{ t.rango_diametro }}{% if t.descripcion %}<span class="block text-xs text-slate-500">{{ t.descripcion }}</span>{% endif %}</td>
+            <td class="px-3 py-3 text-right font-semibold">{{ t.precio_mano_obra|clp }}</td>
+            <td class="px-3 py-3 text-right font-semibold">{{ t.precio_con_material|clp }}</td>
+            <td class="px-3 py-3 text-right"><a href="{{ url_for('cliente.solicitar', trabajo=t.id) }}" class="inline-block rounded bg-amber-500 text-slate-900 font-semibold px-3 py-1.5 hover:bg-amber-400">Solicitar</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="mt-6 text-slate-400">Pronto publicaremos nuestros trabajos frecuentes.</p>
+  {% endif %}
+
+  <div class="mt-8 rounded-xl border border-dashed border-amber-500/50 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div><h3 class="font-bold text-lg">¿Necesitas algo distinto?</h3><p class="text-slate-400 text-sm">Cuéntanos tu trabajo especial o a medida y te cotizamos.</p></div>
+    <a href="{{ url_for('cliente.solicitar') }}" class="rounded bg-amber-500 text-slate-900 font-bold px-5 py-2.5 text-center hover:bg-amber-400">Pedir trabajo a medida</a>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 pb-6">
+  <h2 class="text-xl font-bold mb-4">¿Cómo funciona?</h2>
+  <div class="grid gap-4 md:grid-cols-3 text-sm">
+    {% for n, t, d in [(1,'Regístrate','Crea tu cuenta con tus datos de contacto.'),(2,'Solicita tu pega','Indica pieza, medidas, material y si necesitas despacho.'),(3,'Recibe la cotización','Acepta la fecha y el precio, o negocia con el tornero.')] %}
+    <div class="rounded-lg bg-slate-800/60 border border-slate-700 p-4"><span class="text-amber-500 font-extrabold text-2xl">{{ n }}</span><h3 class="font-semibold mt-1">{{ t }}</h3><p class="text-slate-400">{{ d }}</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

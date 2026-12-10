@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import campo %}
+{% block title %}Solicitar trabajo · Tornería Sáez{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <h1 class="text-2xl md:text-3xl font-bold">Solicitar trabajo</h1>
+  <p class="text-slate-400 text-sm mb-5">Completa los datos. El tornero revisará tu solicitud y te responderá con fecha y precio.</p>
+  <form method="post" enctype="multipart/form-data" class="space-y-5 rounded-xl bg-slate-800/60 border border-slate-700 p-5 md:p-6">
+    {{ form.csrf_token }}
+    {{ campo(form.trabajo_id) }}
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ campo(form.diametro, placeholder='Ej: 25 mm o 1"') }}
+      {{ campo(form.largo_medidas, placeholder="Ej: 120 mm de largo") }}
+    </div>
+    <fieldset class="grid gap-4 sm:grid-cols-3 rounded-lg border border-slate-700 p-4">
+      <legend class="px-2 text-amber-400 text-sm font-semibold">Material</legend>
+      {{ campo(form.material_aportado_por) }}
+      {{ campo(form.tipo_material) }}
+      {{ campo(form.cantidad, min=1) }}
+    </fieldset>
+    <fieldset class="rounded-lg border border-slate-700 p-4 space-y-4">
+      <legend class="px-2 text-amber-400 text-sm font-semibold">Entrega</legend>
+      {{ campo(form.modalidad_entrega) }}
+      <div id="bloque-despacho" class="hidden grid gap-4 sm:grid-cols-2">
+        {{ campo(form.direccion_entrega, placeholder="Calle, número, depto") }}
+        {{ campo(form.sector_comuna, placeholder="Ej: Hualpén") }}
+      </div>
+    </fieldset>
+    {{ campo(form.descripcion, rows=4) }}
+    {{ campo(form.archivo, accept=".jpg,.jpeg,.png,.pdf") }}
+    {{ campo(form.fecha_deseada) }}
+    <button class="w-full rounded bg-amber-500 text-slate-900 font-bold py-3 hover:bg-amber-400">Enviar solicitud</button>
+  </form>
+</div>
+<script>
+  const sel = document.getElementById('modalidad_entrega'), box = document.getElementById('bloque-despacho');
+  const dir = document.getElementById('direccion_entrega'), sec = document.getElementById('sector_comuna');
+  function sync() { const d = sel.value === 'despacho'; box.classList.toggle('hidden', !d); dir.required = d; sec.required = d; }
+  sel.addEventListener('change', sync); sync();
+</script>
+{% endblock %}
